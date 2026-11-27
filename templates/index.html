@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laptop Price Predictor</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #eef1f6; color: #1c2333; margin: 0; padding: 24px 16px; }
+    main { max-width: 720px; margin: auto; background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 18px #0001; }
+    h1 { margin-top: 0; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    label { display: block; font-weight: 600; font-size: 14px; }
+    input, select { width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #bcc4d4; border-radius: 6px; font: inherit; background: #fff; }
+    button { grid-column: 1 / -1; padding: 13px; border: 0; border-radius: 6px; background: #2453d6; color: #fff; font: 600 16px system-ui; cursor: pointer; }
+    .result, .errors { padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; }
+    .result { background: #e4f6e9; }
+    .result strong { display: block; font-size: 30px; }
+    .errors { background: #fdeaea; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Laptop Price Predictor</h1>
+  <p>Enter the laptop's specifications, then select <b>Predict price</b>.</p>
+
+  {% if result %}
+  <div class="result" role="status">
+    Estimated price (same currency as your dataset)
+    <strong>{{ "{:,.2f}".format(result[1]) }}</strong>
+    <small>Model output (log price): {{ "%.4f"|format(result[0]) }}</small>
+  </div>
+  {% endif %}
+
+  {% if errors %}
+  <div class="errors" role="alert">
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('home') }}">
+    {% for name, label in choices.items() %}
+    <label>{{ label }}
+      <select name="{{ name }}" required>
+        <option value="">-- select --</option>
+        {% for item in options[name] %}
+        <option value="{{ item }}" {% if values.get(name) == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endfor %}
+
+    {% for name, field in numeric.items() %}
+    <label>{{ field[0] }}
+      <input type="number" name="{{ name }}" min="{{ field[2] }}" max="{{ field[3] }}"
+             step="{{ '1' if name in ['Ram', 'HDD', 'SSD'] else 'any' }}"
+             value="{{ values.get(name, '') }}" placeholder="e.g. {{ field[4] }}" required>
+    </label>
+    {% endfor %}
+
+    {% for name, label in yes_no.items() %}
+    <label>{{ label }}
+      <select name="{{ name }}">
+        <option value="0">No</option>
+        <option value="1" {% if values.get(name) == '1' %}selected{% endif %}>Yes</option>
+      </select>
+    </label>
+    {% endfor %}
+
+    <button type="submit">Predict price</button>
+  </form>
+</main>
+</body>
+</html>
